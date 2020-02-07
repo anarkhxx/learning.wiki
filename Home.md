@@ -57,4 +57,31 @@
 
 4、父类型,可以指向子类,但是不能调用子类独有的方法
 
+# 异常
+* 处理运行时异常时,采用逻辑去合理规避同时辅助try-catch处理
+* 在多重catch块后面,可以加一个catch(Exception)来处理可能会被遗漏的异常
+* 对于不确定的代码,也可以加上try-catch,处理潜在的异常
+* 尽量去处理异常,切忌只是简单地调用printStackTrace()去打印输出
+* 具体如何处理异常,要根据不同的业务需求和异常类型去决定
+* 尽量添加finally语句块去释放占用的资源
 
+# 内置注解
+## @Override: 
+定义在java.lang.Override中,此注释只适用于修辞方法,表示一个方法声明打算重写超类中的另一个方法声明
+## @Deprecated:
+定义在java.lang.Deprecated中,此注释可以用于修辞方法,属性,类,表示不鼓励程序员使用这样的元素,通常是因为它很危险或者存在更好的选择
+## @SuppressWarnings:
+定义在java.lang.Suppresswarnings中,用来抑制编译时的警告信息口
+与前两个注释有所不同,你需要添加一个参数才能正确使用,这些参数都是已经定义好了的,我们选择性的使用就好了  
+@Suppresswarnings ("all")  
+@Suppresswarnings("unchecked")  
+@Suppresswarnings(value={"unchecked","deprecation"})
+
+# 元注解
+元注解的作用就是负责注解其他注解,Java定义了4个标准的meta-annotation类型,他们被用来提供对其他annotation类型作说明  
+这些类型和它们所支持的类在java.lang.annotation包中可以找到.  
+@Taeget:用于描述注解的使用范围(即:被描述的注解可以用在什么地方)  
+@Retention:表示需要什在什么级别保存该注解信息,用于描述注解的生命周期(SOURCE<CLASS<RUNTIME)
+
+# 自定义注解
+使用@interface自定义注解时,自动继承了java.lang.Annotation接口

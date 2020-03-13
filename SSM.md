@@ -25,3 +25,159 @@ Dao层，Service层，Controller层
 * 方便
 * 传统的JDBC代码太复杂了。简化。框架。自动化
 * 不用Mybatis也可以。更容易上手。
+
+# 新建项目
+1.新建一个普通的maven项目  
+2.删除src目录  
+3.导入maven依赖  
+```
+<dependencies>
+        <dependency>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+            <version>5.1.47</version>
+        </dependency>
+        <dependency>
+            <groupId>org.mybatis</groupId>
+            <artifactId>mybatis</artifactId>
+            <version>3.5.2</version>
+        </dependency>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.12</version>
+        </dependency>
+</dependencies>
+```
+# 2.2创建一个模块
+* 编写mybaits的核心配置文件  
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE configuration
+         PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+         "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+    <environments default="development">
+        <environment id="development">
+            <transactionManager type="JDBC"></transactionManager>
+            <dataSource type="POOLED">
+                <property name="driver" value="com.mysql.jdbc.Driver"/>
+                <property name="url" value="jdbc:mysql://localhost:3306/mybatis?useSSL=true&amp;useUnicode=true&amp;characterEncoding=UTF-8"/>
+                <property name="username" value="root"/>
+                <property name="password" value="${password}"/>
+            </dataSource>
+        </environment>
+    </environments>
+</configuration>
+```
+* 编写mybatis工具类
+```
+public class MybatisUtils {
+    private static SqlSessionFactory sqlSessionFactory;
+    static{
+        try {
+            //使用mybaits第一步：获取sqlSessionFactory对象
+            String resource = "mybatis-config.xml";
+            InputStream inputStream = Resources.getResourceAsStream(resource);
+            SqlSessionFactory sqlSessionFactory = new SqlSessionFactoryBuilder().build(inputStream);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+
+    public static SqlSession getSqlSession(){
+        return sqlSessionFactory.openSession();
+    }
+}
+```
+# 2.3编写代码
+* 实体类 
+```
+public class User {
+    private int id;
+    private String name;
+    private String pwd;
+
+    public User(){
+
+    }
+
+    public User(int id, String name, String pwd) {
+        this.id = id;
+        this.name = name;
+        this.pwd = pwd;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getPwd() {
+        return pwd;
+    }
+
+    public void setPwd(String pwd) {
+        this.pwd = pwd;
+    }
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", pwd='" + pwd + '\'' +
+                '}';
+    }
+}
+
+```
+* Dao接口
+```
+public interface UserDao {
+    List<User> getUserList();
+}
+```
+* 接口实现类由原来的UserDaoImpl转变为一个Mapper
+```
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namspace=绑定一个对应的Dao/Mapper接口-->
+<mapper namespace="com.ljx.dao.UserDao">
+    <select id="getUserList" resultType="com.ljx.dao.User">
+    select * from Blog where id = #{id}
+  </select>
+</mapper>
+```
+# 2.4测试
+* junit测试
+```
+public class UserDaoTest {
+    @Test
+    public void test(){
+        SqlSession sqlSession = MybatisUtils.getSqlSession();
+        UserDao userDao = sqlSession.getMapper(UserDao.class);
+        List<User> userList = userDao.getUserList();
+
+        for (User user : userList){
+            System.out.println(user);
+        }
+
+        sqlSession.close();
+    }
+}
+```

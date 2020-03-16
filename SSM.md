@@ -181,3 +181,63 @@ public class UserDaoTest {
     }
 }
 ```
+
+# CRUD
+### 1. namespcae
+namespace中的包名要和Dao/mapper接口的包名一致！  
+### 2. select
+选择，查询语句;
+* id:就是对应的namespcae中的方法名；
+* resultType:Sql语句执行的返回值！Class
+* parameterType:参数类型
+
+1. 编写接口
+```
+User getUserById(int id);
+```
+2. 编写对应的mapper中的sql语句
+```
+<select id="getUserById" parameterType="int" resultType="com.ljx.pojo.User">
+        select  * from  mybatis.user where id = #{id}
+    </select>
+```
+3.测试
+```
+@Test
+    public  void getUserById(){
+        SqlSession sqlSession = MybatisUtils.getSqlSession();
+        UserDao mapper = sqlSession.getMapper(UserDao.class);
+        User user = mapper.getUserById(1);
+        System.out.println(user);
+        sqlSession.close();
+    }
+```
+
+# 万能Map
+假设，我们实体类，或者数据库中的表，字段或者参数过多，我们应考虑使用Map！
+```
+int addUser2(Map<String,Object>map);
+```
+```
+<insert id="addUser" parameterType="map">
+   insert into mybatis.user(id,pwd) values (#{userid},#{password});
+</insert>
+```
+```
+@Test
+    public  void getUserById(){
+        SqlSession sqlSession = MybatisUtils.getSqlSession();
+        UserDao mapper = sqlSession.getMapper(UserDao.class);
+       
+        Map<String,Object>map = new HashMap<String, Object>();
+
+        map.put("userid",5);
+        map.put("passwod","233333");
+        mapper.addUser2(map);
+        sqlSession.close();
+    }
+```
+Map传递参数，直接在sql中取出key即可！parameterType="map"
+对象传递参数，直接在sql中取出对象即可 parameterType="Object"
+只有一个基本类型参数的情况下， 可以直接在sql中取到！
+多个参数用Map，或者注解！

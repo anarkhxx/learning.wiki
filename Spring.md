@@ -41,3 +41,7 @@ Sping容器在初始化时先读取配置文件，根据配置文件或元数据
 - controller【@Controller】
 
 这四个注解功能都是一样的，都是代表将某个类注册到Spring中，装配Bean！
+
+# 动态代理
+Proxy 生成动态代理实例  
+InvocationHandler   调用处理代理实例，并返回结果

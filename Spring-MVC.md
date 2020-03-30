@@ -9,7 +9,7 @@ C Controller
 * @Controller 处理请求并且返回一个模型与视图对象
 * @RequstMapping 用于映射url到控制器类或一个特定的处理程序方法。可用于类或方法上，用于类上，表示类中的所有相应请求的方法都是以改地址作为父路径。
 * @PathVariable 路径变量
-
+* @ResponseBody 它就不会走视图解析器，会直接返回一个字符串
 
 
 * 只要改了JAVA代码就要reload一下
